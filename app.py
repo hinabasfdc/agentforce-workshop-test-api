@@ -47,7 +47,7 @@ def get_delivery_status():
             messages=[{"role": "user", "content": prompt}],
             response_format={"type": "json_object"},
             api_key=os.environ.get("INFERENCE_KEY"),
-            base_url=os.environ.get("INFERENCE_BASE")
+            base_url=os.environ.get("INFERENCE_URL")
         )
 
         # テキスト抽出
