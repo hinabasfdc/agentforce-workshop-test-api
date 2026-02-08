@@ -1,5 +1,6 @@
 import os
 import json
+from datetime import datetime
 from flask import Flask, request, jsonify
 from litellm import completion
 
@@ -23,20 +24,26 @@ def get_delivery_status():
     # クエリパラメータ 'account_id'（取引先ID）を取得
     account_id = request.args.get('account_id', 'default_account')
 
+    # 実行時の現在日時を取得（JSTなどのタイムゾーンが必要な場合は別途調整可能）
+    now = datetime.now()
+    current_time_str = now.strftime("%Y-%m-%d %H:%M:%S")
+
     # LLMへのプロンプト作成
     # 複数の配送データを含むJSON配列を生成するように指示
     prompt = f"""
     You are a logistics system AI. 
+    Current System Time: {current_time_str}
+
     Generate a JSON array of delivery data for the company ID: "{account_id}".
     Each object in the array should have the following fields in Japanese:
     - tracking_number: A unique string starting with "TRK-"
     - status: One of "配送中", "遅延発生", "配達完了"
     - current_location: A city name or facility name in Japan
-    - estimated_delivery: Estimated date/time or "未定"
+    - estimated_delivery: Estimated date/time or blank "" if estimated date/time unknown
     - message: A short status message in Japanese
 
     Return ONLY a raw JSON array. Do not include markdown code blocks.
-    Generate 1 to 3 items.
+    Generate 1 to 4 items.
     """
 
     try:
